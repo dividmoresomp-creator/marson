@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>صفحة دخول - لوحات الدوريات</title>
+  <style>
+    :root{
+      --bg:#0b132b;
+      --card:#1c2541;
+      --accent:#4ac1ff;
+      --glow:#4ac1ff44;
+      --muted:#a1b2c3;
+      --shadow:0 8px 30px rgba(0,0,0,0.7);
+      --radius:16px;
+      --font-title:'Segoe UI', Tahoma, Arial;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family: var(--font-title);
+      background: linear-gradient(135deg, #0b132b 0%, #090f2c 100%);
+      color:#e8f4ff;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:0;
+    }
+    header{
+      width:100%;
+      text-align:center;
+      padding:30px 15px;
+      background:rgba(255,255,255,0.03);
+      border-bottom:1px solid rgba(255,255,255,0.1);
+      box-shadow:0 4px 20px rgba(0,0,0,0.5);
+    }
+    header h1{
+      font-size:32px;
+      font-weight:700;
+      margin:0;
+      color:var(--accent);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+    }
+    main{
+      width:100%;
+      max-width:920px;
+      margin-top:30px;
+      padding:20px;
+    }
+    .card{
+      position: relative;
+      width:100%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius);
+      padding:32px;
+      box-shadow:var(--shadow);
+      display:flex;
+      flex-direction:column;
+      gap:30px;
+      overflow:hidden;
+    }
+    .card::before {
+      content:"";
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      width:800px;
+      height:800px;
+      background:url('logo.png') no-repeat center center;
+      background-size:contain;
+      opacity:0.08;
+      pointer-events:none;
+    }
+    .logo-top-left {
+      position:absolute;
+      top:15px;
+      left:15px;
+      width:150px;
+      height:150px;
+      background:url('logo.png') no-repeat center center;
+      background-size:contain;
+      opacity:1;
+      pointer-events:none;
+      z-index:1;
+    }
+    .brand{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:18px;
+      padding:14px;
+      position:relative;
+      z-index:2;
+    }
+    .brand h1{
+      font-size:22px;
+      margin:0;
+      font-weight:600;
+      color:#fff;
+      text-align:center;
+    }
+    .user-info-bar {
+      background: rgba(74,193,255,0.1);
+      padding: 12px 20px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      width: 100%;
+    }
+    .user-info-bar .user-name {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .user-details {
+      background: rgba(255,255,255,0.03);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      margin: 10px 0;
+    }
+    .user-details .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .user-details .detail-row:last-child {
+      border-bottom: none;
+    }
+    .user-details .label {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .user-details .value {
+      color: #e8f4ff;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .desc{
+      font-size:14px;
+      color:var(--muted);
+      text-align:center;
+      padding:0 6px;
+      line-height:1.5;
+    }
+    form{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      position:relative;
+      z-index:2;
+    }
+    label{
+      font-size:14px;
+      color:var(--muted);
+    }
+    .btn{
+      padding:12px 16px;
+      border-radius:12px;
+      border:none;
+      background:var(--accent);
+      color:#042028;
+      font-weight:700;
+      cursor:pointer;
+      transition:0.3s;
+      box-shadow:0 4px 15px var(--glow);
+    }
+    .btn:hover{box-shadow:0 6px 20px var(--glow);}
+    .btn:disabled{opacity:0.5;cursor:not-allowed;}
+    .btn.logout{
+      background:#ff4757;
+      box-shadow:0 4px 15px rgba(255,71,87,0.3);
+    }
+    .btn.logout:hover{
+      box-shadow:0 6px 20px rgba(255,71,87,0.5);
+    }
+    .secondary{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.06);
+      color:var(--muted);
+      border-radius:12px;
+      cursor:pointer;
+      transition:0.3s;
+      padding:12px 16px;
+    }
+    .secondary:hover{background:rgba(255,255,255,0.03);}
+    .selections{
+      background:rgba(255,255,255,0.02);
+      padding:14px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .sports-list{
+      display:grid;
+      grid-template-columns:repeat(2, 1fr);
+      gap:12px;
+    }
+    .sports-list label{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      cursor:pointer;
+      padding:8px;
+      border-radius:8px;
+      transition:0.2s;
+    }
+    .sports-list label:hover{
+      background:rgba(255,255,255,0.05);
+    }
+    .sport-icon{
+      font-size:20px;
+      width:28px;
+      height:28px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .summary{
+      margin-top:12px;
+      padding:12px;
+      border-radius:10px;
+      background:rgba(0,0,0,0.25);
+      font-size:14px;
+    }
+    footer{
+      text-align:center;
+      color:var(--muted);
+      font-size:12px;
+      margin-top:20px;
+      position:relative;
+      z-index:2;
+    }
+    #membersSection {
+      display: none;
+      margin-top: 20px;
+    }
+    #membersSection.active {
+      display: block;
+    }
+    .members-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .members-header h2 {
+      color: var(--accent);
+      margin: 0;
+      font-size: 24px;
+    }
+    .search-box {
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.02);
+      color: #e8f4ff;
+      min-width: 200px;
+    }
+    .table-container {
+      overflow-x: auto;
+      background: rgba(255,255,255,0.02);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+    th {
+      background: rgba(74,193,255,0.15);
+      padding: 14px 12px;
+      text-align: right;
+      color: var(--accent);
+      font-weight: 600;
+      border-bottom: 2px solid rgba(74,193,255,0.3);
+      font-size: 14px;
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      color: #e8f4ff;
+      font-size: 14px;
+    }
+    tbody tr:hover {
+      background: rgba(255,255,255,0.05);
+    }
+    .delete-btn {
+      background: #ff4757;
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .delete-btn:hover {
+      background: #ff3838;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .stats-row {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .stat-card {
+      flex: 1;
+      min-width: 150px;
+      background: rgba(74,193,255,0.1);
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .stat-card .number {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-card .label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+    .loading {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(11, 19, 43, 0.95);
+      padding: 30px 50px;
+      border-radius: 15px;
+      z-index: 1000;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    }
+    .loading.active {
+      display: block;
+    }
+    .loading .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(74,193,255,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .firebase-status {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 10px;
+    }
+    .firebase-status.connected {
+      background: rgba(46,213,115,0.2);
+      color: #2ed573;
+    }
+    .firebase-status.disconnected {
+      background: rgba(255,71,87,0.2);
+      color: #ff4757;
+    }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-box {
+      background: var(--card);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 50px rgba(0,0,0,0.9);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+    .modal-box h3 {
+      color: var(--accent);
+      margin: 0 0 20px 0;
+      font-size: 20px;
+    }
+    .modal-box input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: #e8f4ff;
+      margin-bottom: 15px;
+      font-size: 16px;
+      text-align: center;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    @media(max-width:600px){
+      .sports-list{grid-template-columns:1fr;}
+      .members-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .search-box {
+        width: 100%;
+      }
+      table {
+        font-size: 12px;
+      }
+      th, td {
+        padding: 8px 6px;
+      }
+      .user-info-bar {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="modal-overlay" id="passwordModal">
+    <div class="modal-box">
+      <h3>🔐 أدخل كلمة المرور</h3>
+      <input type="password" id="passwordInput" placeholder="كلمة المرور" />
+      <div class="modal-buttons">
+        <button class="btn" onclick="checkPassword()">دخول</button>
+        <button class="secondary" onclick="closePasswordModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div style="color:var(--accent);font-weight:600;">جاري التحميل...</div>
+  </div>
+
+  <header>
+    <h1>لجنة الانشطه والمسابقات بابرشيه برج العرب و العامريه </h1>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="logo-top-left"></div>
+
+      <aside class="brand">
+        <h1>لوحة الدوريات</h1>
+        <div class="user-info-bar">
+          <div>
+            <span class="firebase-status" id="firebaseStatus">⚡ جاري الاتصال...</span>
+            <span>👤 مرحباً <strong class="user-name" id="currentUserName">...</strong></span>
+          </div>
+          <button class="btn logout" onclick="logoutUser()">🚪 تسجيل الخروج</button>
+        </div>
+        
+        <div class="user-details">
+          <div class="detail-row">
+            <span class="label">📧 البريد الإلكتروني:</span>
+            <span class="value" id="userEmail">...</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">📱 رقم التليفون:</span>
+            <span class="value" id="userPhone">...</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">⛪ الكنيسة:</span>
+            <span class="value" id="userChurch">...</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">👨‍💼 المسؤول:</span>
+            <span class="value" id="userResponsible">...</span>
+          </div>
+        </div>
+        
+        <div class="desc">
+          اختار الدوري اللي تحب تتابعه - كرة قدم، بنج بونج، شطرنج، بلاي ستيشن، دومينو، بلايردو. تقدر تختار أكثر من واحد.
+        </div>
+      </aside>
+
+      <section id="registrationSection">
+        <form id="loginForm" autocomplete="off">
+          <div class="selections">
+            <label>اختر الدوريات / الألعاب</label>
+            <div class="sports-list">
+              <label><input type="checkbox" name="sports" value="football" /><span class="sport-icon">⚽</span> دوري كرة القدم</label>
+              <label><input type="checkbox" name="sports" value="pingpong" /><span class="sport-icon">🏓</span> دوري البنج بونج</label>
+              <label><input type="checkbox" name="sports" value="chess" /><span class="sport-icon">♟️</span> دوري الشطرنج</label>
+              <label><input type="checkbox" name="sports" value="playstation" /><span class="sport-icon">🎮</span> دوري بلاي ستيشن</label>
+              <label><input type="checkbox" name="sports" value="domino" /><span class="sport-icon">🎲</span> دوري دومينو</label>
+              <label><input type="checkbox" name="sports" value="billiards" /><span class="sport-icon">🎱</span> دوري بلايردو</label>
+            </div>
+            <div class="summary" id="selectionSummary">لم تختار أي دوري بعد.</div>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:6px;flex-wrap:wrap">
+            <button class="btn" type="submit" id="submitBtn">تسجيل</button>
+            <button class="btn" type="button" onclick="window.location.href='supervisor.html'">المشرفين</button>
+            <button class="secondary" type="button" id="clearBtn">مسح الاختيارات</button>
+          </div>
+        </form>
+
+        <div style="margin-top:18px;color:var(--muted);font-size:13px">
+          🔥 <strong>متصل بـ Firebase!</strong> البيانات بتتحفظ تلقائياً على السحابة.
+        </div>
+      </section>
+
+      <section id="membersSection">
+        <div class="members-header">
+          <h2>📋 سجل الأعضاء</h2>
+          <input type="text" class="search-box" id="searchBox" placeholder="🔍 بحث بالاسم أو الهاتف..." />
+          <button class="btn" onclick="showRegistration()">رجوع للتسجيل</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="number" id="totalMembers">0</div>
+            <div class="label">إجمالي الأعضاء</div>
+          </div>
+          <div class="stat-card">
+            <div class="number" id="todayMembers">0</div>
+            <div class="label">تسجيلات اليوم</div>
+          </div>
+          <div class="stat-card">
+            <div class="number" id="footballMembers">0</div>
+            <div class="label">كرة القدم</div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الاسم</th>
+                <th>الهاتف</th>
+                <th>الكنيسة</th>
+                <th>المسؤول</th>
+                <th>الدوريات المختارة</th>
+                <th>تاريخ التسجيل</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody">
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>حقوق التصميم محفوظة – تغيير الشعار والاسم في الكود</footer>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+    import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, onSnapshot, getDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCHpkIlf8A13cL6TLggr7-3u8FM-PxzfSY",
+      authDomain: "activitiescommittee-5b22c.firebaseapp.com",
+      projectId: "activitiescommittee-5b22c",
+      storageBucket: "activitiescommittee-5b22c.appspot.com",
+      messagingSenderId: "378991885059",
+      appId: "1:378991885059:web:d8db039a6fc569fffb8736"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    
+    // Check authentication
+    let currentUserData = null;
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+      
+      try {
+        const userDoc = await getDoc(doc(db, 'users', user.uid));
+        if (userDoc.exists()) {
+          currentUserData = userDoc.data();
+          document.getElementById('currentUserName').textContent = currentUserData.name;
+          document.getElementById('userEmail').textContent = currentUserData.email;
+          document.getElementById('userPhone').textContent = currentUserData.phone;
+          document.getElementById('userChurch').textContent = currentUserData.church;
+          document.getElementById('userResponsible').textContent = currentUserData.responsible;
+          document.getElementById('firebaseStatus').textContent = '✅ متصل';
+          document.getElementById('firebaseStatus').className = 'firebase-status connected';
+        } else {
+          window.location.href = 'login.html';
+        }
+      } catch (error) {
+        console.error('Error loading user:', error);
+        window.location.href = 'login.html';
+      }
+    });
+
+    // Logout function
+    window.logoutUser = async function() {
+      if(confirm('هل تريد تسجيل الخروج؟')) {
+        try {
+          await signOut(auth);
+          sessionStorage.clear();
+          window.location.href = 'login.html';
+        } catch (error) {
+          alert('حدث خطأ في تسجيل الخروج');
+        }
+      }
+    }
+
+    const ADMIN_PASSWORD = 'admin123';
+
+    let members = [];
+
+    function showLoading(show) {
+      document.getElementById('loading').classList.toggle('active', show);
+    }
+	
+
+    // Password Modal Functions
+    window.openPasswordModal = function() {
+      document.getElementById('passwordModal').classList.add('active');
+      document.getElementById('passwordInput').value = '';
+      document.getElementById('passwordInput').focus();
+    }
+
+    window.closePasswordModal = function() {
+      document.getElementById('passwordModal').classList.remove('active');
+    }
+
+    window.checkPassword = function() {
+      const enteredPassword = document.getElementById('passwordInput').value;
+      if (enteredPassword === ADMIN_PASSWORD) {
+        closePasswordModal();
+        showMembersSection();
+      } else {
+        alert('❌ كلمة المرور غير صحيحة!');
+        document.getElementById('passwordInput').value = '';
+        document.getElementById('passwordInput').focus();
+      }
+    }
+
+    document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        checkPassword();
+      }
+    });
+
+    document.getElementById('passwordModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closePasswordModal();
+      }
+    });
+
+    // Listen to real-time updates from Firestore
+    function listenToMembers() {
+      const q = query(collection(db, 'members'), orderBy('timestamp', 'desc'));
+      
+      onSnapshot(q, (snapshot) => {
+        members = [];
+        snapshot.forEach((docSnap) => {
+          members.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        updateStats();
+        renderMembers();
+      }, (error) => {
+        console.error('Error listening to members:', error);
+        document.getElementById('firebaseStatus').textContent = '❌ خطأ';
+        document.getElementById('firebaseStatus').className = 'firebase-status disconnected';
+      });
+    }
+
+    listenToMembers();
+
+    const summary = document.getElementById('selectionSummary');
+    function updateSummary(){
+      const checked = Array.from(document.querySelectorAll('input[name="sports"]:checked')).map(i=>i.value);
+      if(checked.length===0){ summary.textContent = 'لم تختار أي دوري بعد.'; return }
+      const map = {
+        football:'كرة القدم', 
+        pingpong:'البنج بونج', 
+        chess:'الشطرنج',
+        playstation:'بلاي ستيشن',
+        domino:'دومينو',
+        billiards:'بلايردو'
+      };
+      summary.textContent = 'مختار: ' + checked.map(v=>map[v]||v).join(' ، ');
+    }
+    document.querySelectorAll('input[name="sports"]').forEach(i=>i.addEventListener('change', updateSummary));
+    updateSummary();
+
+    document.getElementById('loginForm').addEventListener('submit', async function(e){
+      e.preventDefault();
+      
+      if (!currentUserData) {
+        alert('⚠️ لم يتم تحميل بيانات المستخدم بعد');
+        return;
+      }
+      
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      showLoading(true);
+      
+      const checked = Array.from(document.querySelectorAll('input[name="sports"]:checked')).map(i=>i.value);
+      
+      if(checked.length===0){
+        if(!confirm('لم تختار أي دوري. تواصل بدون اختيار؟')) {
+          submitBtn.disabled = false;
+          showLoading(false);
+          return;
+        }
+      }
+
+      try {
+        const member = {
+          name: currentUserData.name,
+          phone: currentUserData.phone,
+          church: currentUserData.church,
+          supervisor: currentUserData.responsible,
+          sports: checked,
+          date: new Date().toLocaleDateString('ar-EG'),
+          timestamp: Date.now(),
+          registeredBy: currentUserData.name
+        };
+        
+        await addDoc(collection(db, 'members'), member);
+        
+        showLoading(false);
+        alert(`تم التسجيل بنجاح! ✅\n\nمرحباً ${currentUserData.name}\nالدوريات المختارة: ${checked.length > 0 ? checked.map(v=>({'football':'كرة القدم','pingpong':'البنج بونج','chess':'الشطرنج','playstation':'بلاي ستيشن','domino':'دومينو','billiards':'بلايردو'}[v]||v)).join('، ') : 'لا يوجد'}`);
+        
+        // Clear selections
+        document.querySelectorAll('input[name="sports"]').forEach(i=>i.checked=false);
+        updateSummary();
+        
+		        if(checked.includes('football')){
+          if(confirm('هل تريد الذهاب لدوري كرة القدم الآن؟')){
+            window.location.href = 'https://dividmoresomp-creator.github.io/kora/';
+          }
+        }
+		if(checked.includes('pingpong')){
+          if(confirm('هل تريد الذهاب لدوري البينج الآن؟')){
+            window.location.href = 'https://dividmoresomp-creator.github.io/ping/';
+          }
+        }
+		     if(checked.includes('chess')){
+          if(confirm('هل تريد الذهاب لدوري شطرانج الآن؟')){
+            window.location.href = 'https://dividmoresomp-creator.github.io/shtrang/';
+          }
+        }
+		     if(checked.includes('playstation')){
+          if(confirm('هل تريد الذهاب لدوري بلاستيشا الآن؟')){
+            window.location.href = 'https://dividmoresomp-creator.github.io/plays/';
+          }
+        }
+		     if(checked.includes('domino')){
+          if(confirm('هل تريد الذهاب لدوري الدومينو الآن؟')){
+            window.location.href = 'https://dividmoresomp-creator.github.io/domano/';
+          }
+        }
+		     if(checked.includes('billiards')){
+          if(confirm('هل تريد الذهاب لدوري البليردو الآن؟')){
+            window.location.href = 'https://dividmoresomp-creator.github.io/pluardo/';
+          }
+        }
+      } catch (error) {
+        showLoading(false);
+        console.error('Error adding member:', error);
+        alert('❌ حدث خطأ أثناء التسجيل. حاول مرة أخرى.');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', ()=>{
+      document.querySelectorAll('input[name="sports"]').forEach(i=>i.checked=false); 
+      updateSummary();
+    });
+
+    function showMembersSection(){
+      document.getElementById('registrationSection').style.display = 'none';
+      document.getElementById('membersSection').classList.add('active');
+    }
+
+    window.showRegistration = function(){
+      document.getElementById('registrationSection').style.display = 'block';
+      document.getElementById('membersSection').classList.remove('active');
+    }
+
+    function updateStats(){
+      document.getElementById('totalMembers').textContent = members.length;
+      
+      const today = new Date().toLocaleDateString('ar-EG');
+      const todayCount = members.filter(m => m.date === today).length;
+      document.getElementById('todayMembers').textContent = todayCount;
+      
+      const footballCount = members.filter(m => m.sports && m.sports.includes('football')).length;
+      document.getElementById('footballMembers').textContent = footballCount;
+    }
+
+    function renderMembers(searchTerm = ''){
+      const tbody = document.getElementById('membersTableBody');
+      tbody.innerHTML = '';
+      
+      const filtered = members.filter(m => 
+        m.name.includes(searchTerm) || 
+        m.phone.includes(searchTerm) ||
+        m.church.includes(searchTerm) ||
+        m.supervisor.includes(searchTerm)
+      );
+      
+      if(filtered.length === 0){
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">🔭 لا يوجد أعضاء مسجلين حتى الآن<br><small>ابدأ بتسجيل أول عضو!</small></td></tr>';
+        return;
+      }
+
+      const sportsMap = {
+        football:'⚽ كرة القدم', 
+        pingpong:'🏓 بنج بونج', 
+        chess:'♟️ شطرنج',
+        playstation:'🎮 بلاي ستيشن',
+        domino:'🎲 دومينو',
+        billiards:'🎱 بلايردو'
+      };
+
+      filtered.forEach((member, index) => {
+        const tr = document.createElement('tr');
+        const sportsText = member.sports && member.sports.length > 0 
+          ? member.sports.map(s => sportsMap[s] || s).join('<br>') 
+          : '—';
+        
+        tr.innerHTML = `
+          <td><strong>${index + 1}</strong></td>
+          <td><strong>${member.name}</strong></td>
+          <td dir="ltr" style="text-align:left">${member.phone}</td>
+          <td>${member.church}</td>
+          <td>${member.supervisor}</td>
+          <td>${sportsText}</td>
+          <td>${member.date}</td>
+          <td><button class="delete-btn" data-id="${member.id}">🗑️ حذف</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', async function() {
+          const id = this.getAttribute('data-id');
+          if(confirm('⚠️ هل أنت متأكد من حذف هذا العضو؟')){
+            showLoading(true);
+            try {
+              await deleteDoc(doc(db, 'members', id));
+              showLoading(false);
+              alert('✅ تم حذف العضو بنجاح');
+            } catch (error) {
+              showLoading(false);
+              console.error('Error deleting member:', error);
+              alert('❌ حدث خطأ أثناء الحذف');
+            }
+          }
+        });
+      });
+    }
+
+    document.getElementById('searchBox').addEventListener('input', function(e){
+      renderMembers(e.target.value);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام إدارة اللعيبة</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: linear-gradient(135deg, #0b132b 0%, #090f2c 100%);
+      color: #e8f4ff;
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* لوجو الخلفية الكبير */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 800px;
+      height: 800px;
+      background: url("logo.png") no-repeat center center;
+      background-size: contain;
+      opacity: 0.08;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      text-align: center;
+      padding: 30px 15px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 16px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+    }
+
+    .header h1 {
+      color: #4ac1ff;
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .nav {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 12px 24px;
+      background: #4ac1ff;
+      color: #042028;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(74, 193, 255, 0.3);
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(74, 193, 255, 0.5);
+    }
+
+    .nav-btn.secondary {
+      background: transparent;
+      border: 2px solid #4ac1ff;
+      color: #4ac1ff;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .logo-corner {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      width: 80px;
+      height: 80px;
+      background: url("logo.png") no-repeat center center;
+      background-size: cover;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 20px rgba(74, 193, 255, 0.4);
+      z-index: 1000;
+      border: 3px solid #4ac1ff;
+    }
+
+    .logo-corner:hover {
+      transform: scale(1.1) rotate(5deg);
+      box-shadow: 0 6px 30px rgba(74, 193, 255, 0.6);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: linear-gradient(180deg, #1c2541, #0b132b);
+      padding: 40px;
+      border-radius: 20px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 10px 50px rgba(0,0,0,0.9);
+      border: 2px solid rgba(74, 193, 255, 0.3);
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .modal-header h2 {
+      color: #4ac1ff;
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    .modal-header p {
+      color: #a1b2c3;
+      font-size: 14px;
+    }
+
+    .password-input-group {
+      margin-bottom: 25px;
+    }
+
+    .password-input-group input {
+      width: 100%;
+      padding: 15px;
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: #e8f4ff;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 3px;
+      transition: all 0.3s;
+    }
+
+    .password-input-group input:focus {
+      outline: none;
+      border-color: #4ac1ff;
+      box-shadow: 0 0 20px rgba(74, 193, 255, 0.3);
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .modal-btn.confirm {
+      background: #4ac1ff;
+      color: #042028;
+    }
+
+    .modal-btn.confirm:hover {
+      background: #79d4ff;
+      transform: translateY(-2px);
+    }
+
+    .modal-btn.cancel {
+      background: transparent;
+      border: 2px solid rgba(255,255,255,0.2);
+      color: #a1b2c3;
+    }
+
+    .modal-btn.cancel:hover {
+      background: rgba(255,255,255,0.05);
+    }
+
+    .error-message {
+      color: #ff4a4a;
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+      animation: shake 0.5s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 40px;
+      color: #4ac1ff;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      border: 4px solid rgba(74, 193, 255, 0.1);
+      border-top: 4px solid #4ac1ff;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #a1b2c3;
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: #e8f4ff;
+      font-size: 16px;
+    }
+
+    .form-group select option {
+      background: #1c2541;
+      color: #e8f4ff;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #4ac1ff;
+      color: #042028;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+    }
+
+    .btn:hover {
+      background: #79d4ff;
+      transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      padding: 15px;
+      text-align: right;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    th {
+      background: rgba(74, 193, 255, 0.1);
+      color: #4ac1ff;
+      font-weight: bold;
+    }
+
+    tr:hover {
+      background: rgba(255,255,255,0.03);
+    }
+
+    .delete-btn {
+      background: #ff4a4a;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .delete-btn:hover {
+      background: #ff6b6b;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #a1b2c3;
+      font-size: 18px;
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+      opacity: 0.3;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: rgba(74, 193, 255, 0.1);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid rgba(74, 193, 255, 0.2);
+    }
+
+    .stat-number {
+      font-size: 36px;
+      font-weight: bold;
+      color: #4ac1ff;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      color: #a1b2c3;
+      font-size: 14px;
+    }
+
+    .connection-status {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .connection-status.connected {
+      background: rgba(74, 193, 255, 0.2);
+      color: #4ac1ff;
+      border: 1px solid #4ac1ff;
+    }
+
+    .filter-section {
+      background: rgba(74, 193, 255, 0.05);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(74, 193, 255, 0.1);
+    }
+
+    .filter-title {
+      color: #4ac1ff;
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .filter-input {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: #e8f4ff;
+      font-size: 14px;
+    }
+
+    .filter-input:focus {
+      outline: none;
+      border-color: #4ac1ff;
+      box-shadow: 0 0 10px rgba(74, 193, 255, 0.2);
+    }
+
+    .filter-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: bold;
+    }
+
+    .filter-btn.search {
+      background: #4ac1ff;
+      color: #042028;
+    }
+
+    .filter-btn.search:hover {
+      background: #79d4ff;
+    }
+
+    .filter-btn.reset {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #a1b2c3;
+    }
+
+    .filter-btn.reset:hover {
+      background: rgba(255,255,255,0.05);
+    }
+
+    .results-count {
+      color: #a1b2c3;
+      font-size: 14px;
+      margin-bottom: 10px;
+      padding: 10px;
+      background: rgba(74, 193, 255, 0.05);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .results-count strong {
+      color: #4ac1ff;
+      font-size: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .logo-corner {
+        width: 60px;
+        height: 60px;
+      }
+      
+      .header h1 {
+        font-size: 24px;
+      }
+      
+      table {
+        font-size: 14px;
+      }
+      
+      th, td {
+        padding: 10px 5px;
+      }
+
+      .modal-content {
+        padding: 30px 20px;
+      }
+
+      .connection-status {
+        top: 10px;
+        right: 10px;
+        font-size: 10px;
+        padding: 8px 12px;
+      }
+
+      body::before {
+        width: 500px;
+        height: 500px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="connection-status connected" id="connectionStatus">
+    <span id="statusIcon">●</span>
+    <span id="statusText">متصل بـ Firebase</span>
+  </div>
+
+  <div class="modal" id="passwordModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🔒 منطقة محمية</h2>
+        <p>الرجاء إدخال كلمة المرور للدخول</p>
+      </div>
+      <form onsubmit="event.preventDefault(); checkPassword();">
+        <div class="password-input-group">
+          <input type="password" id="passwordInput" placeholder="••••••••" maxlength="20">
+        </div>
+        <div class="modal-buttons">
+          <button type="submit" class="modal-btn confirm">✓ تأكيد</button>
+          <button type="button" class="modal-btn cancel" onclick="closePasswordModal()">✗ إلغاء</button>
+        </div>
+      </form>
+      <div class="error-message" id="errorMessage">⚠️ كلمة المرور غير صحيحة!</div>
+    </div>
+  </div>
+
+  <div class="logo-corner" onclick="goBackToIndex()" title="العودة للصفحة الرئيسية"></div>
+
+  <div class="container">
+    <div class="header">
+      <h1>🏆 نظام إدارة اللعيبة</h1>
+      <p style="color: #a1b2c3; margin-top: 10px;">لجنة الأنشطة والمسابقات</p>
+    </div>
+
+    <div class="nav">
+      <button class="nav-btn" onclick="requestPasswordForRegister()">➕ تسجيل لاعب جديد</button>
+      <button class="nav-btn secondary" onclick="showPage('view')">👁️ السجلات</button>
+      <button class="nav-btn secondary" onclick="requestPasswordForList()">🔒 عرض السجلات</button>
+      <button class="nav-btn secondary" onclick="showPage('home')">🏠 الرئيسية</button>
+    </div>
+
+    <div id="homePage" class="page active">
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-number" id="totalCount">0</div>
+          <div class="stat-label">إجمالي اللعيبة</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="todayCount">0</div>
+          <div class="stat-label">مسجل اليوم</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 20px;">
+        <h3 style="color: #4ac1ff; margin-bottom: 20px; text-align: center;">📊 إحصائيات الألعاب</h3>
+        <div class="stats">
+          <div class="stat-card" style="background: rgba(255, 100, 100, 0.1); border-color: rgba(255, 100, 100, 0.3);">
+            <div style="font-size: 32px; margin-bottom: 8px;">⚽</div>
+            <div class="stat-number" id="footballCount" style="color: #ff6464;">0</div>
+            <div class="stat-label">كرة القدم</div>
+          </div>
+          
+          <div class="stat-card" style="background: rgba(255, 180, 50, 0.1); border-color: rgba(255, 180, 50, 0.3);">
+            <div style="font-size: 32px; margin-bottom: 8px;">🏓</div>
+            <div class="stat-number" id="pingpongCount" style="color: #ffb432;">0</div>
+            <div class="stat-label">البنج بونج</div>
+          </div>
+          
+          <div class="stat-card" style="background: rgba(150, 100, 255, 0.1); border-color: rgba(150, 100, 255, 0.3);">
+            <div style="font-size: 32px; margin-bottom: 8px;">♟️</div>
+            <div class="stat-number" id="chessCount" style="color: #9664ff;">0</div>
+            <div class="stat-label">الشطرنج</div>
+          </div>
+          
+          <div class="stat-card" style="background: rgba(100, 255, 150, 0.1); border-color: rgba(100, 255, 150, 0.3);">
+            <div style="font-size: 32px; margin-bottom: 8px;">🎲</div>
+            <div class="stat-number" id="dominoCount" style="color: #64ff96;">0</div>
+            <div class="stat-label">دومينو</div>
+          </div>
+          
+          <div class="stat-card" style="background: rgba(255, 100, 255, 0.1); border-color: rgba(255, 100, 255, 0.3);">
+            <div style="font-size: 32px; margin-bottom: 8px;">🎮</div>
+            <div class="stat-number" id="playstationCount" style="color: #ff64ff;">0</div>
+            <div class="stat-label">بلاي ستيشن</div>
+          </div>
+          
+          <div class="stat-card" style="background: rgba(50, 200, 255, 0.1); border-color: rgba(50, 200, 255, 0.3);">
+            <div style="font-size: 32px; margin-bottom: 8px;">🎱</div>
+            <div class="stat-number" id="billiardCount" style="color: #32c8ff;">0</div>
+            <div class="stat-label">بلايردو</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="color: #4ac1ff; margin-bottom: 20px; text-align: center;">مرحباً بك في نظام إدارة اللعيبة</h2>
+        <p style="text-align: center; color: #a1b2c3; line-height: 1.8; font-size: 16px;">
+          من هنا يمكنك تسجيل بيانات اللعيبة الجدد ومتابعة سجلاتهم.<br>
+          النظام متصل بـ <strong style="color: #4ac1ff;">Firebase Firestore</strong> لحفظ البيانات بشكل آمن على السحابة ☁️
+        </p>
+      </div>
+    </div>
+
+    <div id="registerPage" class="page">
+      <div class="card">
+        <h2 style="color: #4ac1ff; margin-bottom: 25px; text-align: center;">📝 تسجيل بيانات اللعيبة</h2>
+        
+        <form id="supervisorForm">
+          <div class="form-group">
+            <label>اسم اللاعب *</label>
+            <input type="text" id="supervisorName" placeholder="أدخل الاسم الكامل" required>
+          </div>
+
+          <div class="form-group">
+            <label>السن *</label>
+            <input type="number" id="supervisorAge" min="18" max="80" placeholder="أدخل العمر" required>
+          </div>
+
+          <div class="form-group">
+            <label>الكنيسة *</label>
+            <input type="text" id="supervisorChurch" placeholder="أدخل اسم الكنيسة" required>
+          </div>
+
+          <div class="form-group">
+            <label>اللعبة المسؤول عنها *</label>
+            <select id="supervisorGame" required>
+              <option value="">-- اختر اللعبة --</option>
+              <option value="كرة القدم">⚽ كرة القدم</option>
+              <option value="البنج بونج">🏓 البنج بونج</option>
+              <option value="الشطرنج">♟️ الشطرنج</option>
+              <option value="دومينو">🎲 دومينو</option>
+              <option value="بلاي ستيشن">🎮 بلاي ستيشن</option>
+              <option value="بلايردو">🎱 بلايردو</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>رقم الهاتف</label>
+            <input type="tel" id="supervisorPhone" placeholder="01xxxxxxxxx">
+          </div>
+
+          <button type="submit" class="btn" id="submitBtn">💾 حفظ البيانات</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="listPage" class="page">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+          <h2 style="color: #4ac1ff; margin: 0;">📋 سجلات اللعيبة</h2>
+          <button class="delete-btn" onclick="clearAllData()" style="width: auto;">🗑️ مسح جميع السجلات</button>
+        </div>
+
+        <div class="filter-section">
+          <div class="filter-title">
+            🔍 البحث والتصفية
+          </div>
+          <div class="filter-grid">
+            <input type="text" id="filterName" class="filter-input" placeholder="البحث بالاسم">
+            <input type="text" id="filterChurch" class="filter-input" placeholder="البحث بالكنيسة">
+            <select id="filterGame" class="filter-input">
+              <option value="">كل الألعاب</option>
+              <option value="كرة القدم">⚽ كرة القدم</option>
+              <option value="البنج بونج">🏓 البنج بونج</option>
+              <option value="الشطرنج">♟️ الشطرنج</option>
+              <option value="دومينو">🎲 دومينو</option>
+              <option value="بلاي ستيشن">🎮 بلاي ستيشن</option>
+              <option value="بلايردو">🎱 بلايردو</option>
+            </select>
+            <input type="tel" id="filterPhone" class="filter-input" placeholder="البحث بالهاتف">
+          </div>
+          <div class="filter-buttons">
+            <button class="filter-btn search" onclick="applyFilter()">🔍 بحث</button>
+            <button class="filter-btn reset" onclick="resetFilter()">🔄 إعادة تعيين</button>
+          </div>
+        </div>
+
+        <div class="results-count" id="resultsCount" style="display: none;"></div>
+
+        <div class="loading" id="loadingIndicator">
+          <div class="spinner"></div>
+          <p>جاري تحميل البيانات...</p>
+        </div>
+
+        <div id="supervisorsList"></div>
+      </div>
+    </div>
+
+    <div id="viewPage" class="page">
+      <div class="card">
+        <div style="margin-bottom: 20px;">
+          <h2 style="color: #4ac1ff; margin: 0;">👁️ عرض السجلات</h2>
+          <p style="color: #a1b2c3; margin-top: 10px; font-size: 14px;">عرض فقط - بدون صلاحيات التعديل أو الحذف</p>
+        </div>
+
+        <div class="filter-section">
+          <div class="filter-title">
+            🔍 البحث والتصفية
+          </div>
+          <div class="filter-grid">
+            <input type="text" id="filterNameView" class="filter-input" placeholder="البحث بالاسم">
+            <input type="text" id="filterChurchView" class="filter-input" placeholder="البحث بالكنيسة">
+            <select id="filterGameView" class="filter-input">
+              <option value="">كل الألعاب</option>
+              <option value="كرة القدم">⚽ كرة القدم</option>
+              <option value="البنج بونج">🏓 البنج بونج</option>
+              <option value="الشطرنج">♟️ الشطرنج</option>
+              <option value="دومينو">🎲 دومينو</option>
+              <option value="بلاي ستيشن">🎮 بلاي ستيشن</option>
+              <option value="بلايردو">🎱 بلايردو</option>
+            </select>
+            <input type="tel" id="filterPhoneView" class="filter-input" placeholder="البحث بالهاتف">
+          </div>
+          <div class="filter-buttons">
+            <button class="filter-btn search" onclick="applyFilterView()">🔍 بحث</button>
+            <button class="filter-btn reset" onclick="resetFilterView()">🔄 إعادة تعيين</button>
+          </div>
+        </div>
+
+        <div class="results-count" id="resultsCountView" style="display: none;"></div>
+
+        <div class="loading" id="loadingIndicatorView">
+          <div class="spinner"></div>
+          <p>جاري تحميل البيانات...</p>
+        </div>
+
+        <div id="supervisorsViewList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, Timestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCHpkIlf8A13cL6TLggr7-3u8FM-PxzfSY",
+      authDomain: "activitiescommittee-5b22c.firebaseapp.com",
+      projectId: "activitiescommittee-5b22c",
+      storageBucket: "activitiescommittee-5b22c.appspot.com",
+      messagingSenderId: "378991885059",
+      appId: "1:378991885059:web:d8db039a6fc569fffb8736"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const statusEl = document.getElementById('connectionStatus');
+    const statusIcon = document.getElementById('statusIcon');
+    const statusText = document.getElementById('statusText');
+    
+    statusEl.classList.add('connected');
+    statusIcon.textContent = '●';
+    statusText.textContent = 'متصل بـ Firebase';
+
+    window.db = db;
+    window.addDoc = addDoc;
+    window.getDocs = getDocs;
+    window.deleteDoc = deleteDoc;
+    window.doc = doc;
+    window.collection = collection;
+    window.query = query;
+    window.orderBy = orderBy;
+    window.Timestamp = Timestamp;
+
+    console.log('🔥 Firebase initialized successfully!');
+  </script>
+
+  <script>
+    const CORRECT_PASSWORD = 'admin123';
+    let requestedPage = null;
+
+    function requestPasswordForList() {
+      requestedPage = 'list';
+      const modal = document.getElementById('passwordModal');
+      const input = document.getElementById('passwordInput');
+      const errorMsg = document.getElementById('errorMessage');
+      
+      modal.classList.add('active');
+      input.value = '';
+      errorMsg.classList.remove('show');
+      
+      setTimeout(() => input.focus(), 300);
+    }
+
+    function requestPasswordForRegister() {
+      requestedPage = 'register';
+      const modal = document.getElementById('passwordModal');
+      const input = document.getElementById('passwordInput');
+      const errorMsg = document.getElementById('errorMessage');
+      
+      modal.classList.add('active');
+      input.value = '';
+      errorMsg.classList.remove('show');
+      
+      setTimeout(() => input.focus(), 300);
+    }
+
+    function checkPassword() {
+      const input = document.getElementById('passwordInput');
+      const errorMsg = document.getElementById('errorMessage');
+      
+      if (input.value === CORRECT_PASSWORD) {
+        closePasswordModal();
+        if (requestedPage) {
+          showPage(requestedPage);
+          requestedPage = null;
+        }
+      } else {
+        errorMsg.classList.add('show');
+        input.value = '';
+        input.focus();
+        
+        setTimeout(() => {
+          errorMsg.classList.remove('show');
+        }, 3000);
+      }
+    }
+
+    function closePasswordModal() {
+      const modal = document.getElementById('passwordModal');
+      modal.classList.remove('active');
+    }
+
+    document.getElementById('passwordModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closePasswordModal();
+      }
+    });
+
+    function showPage(pageName) {
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      
+      if (pageName === 'home') {
+        document.getElementById('homePage').classList.add('active');
+        updateStats();
+      } else if (pageName === 'register') {
+        document.getElementById('registerPage').classList.add('active');
+      } else if (pageName === 'list') {
+        document.getElementById('listPage').classList.add('active');
+        displaySupervisors();
+      } else if (pageName === 'view') {
+        document.getElementById('viewPage').classList.add('active');
+        displaySupervisorsViewOnly();
+      }
+    }
+
+    async function updateStats() {
+      try {
+        const q = query(collection(window.db, 'supervisors'), orderBy('createdAt', 'desc'));
+        const snapshot = await getDocs(q);
+        
+        document.getElementById('totalCount').textContent = snapshot.size;
+        
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        let todayCount = 0;
+        let footballCount = 0;
+        let pingpongCount = 0;
+        let chessCount = 0;
+        let dominoCount = 0;
+        let playstationCount = 0;
+        let billiardCount = 0;
+        
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          const docDate = data.createdAt.toDate();
+          docDate.setHours(0, 0, 0, 0);
+          if (docDate.getTime() === today.getTime()) {
+            todayCount++;
+          }
+          
+          if (data.game === 'كرة القدم') footballCount++;
+          else if (data.game === 'البنج بونج') pingpongCount++;
+          else if (data.game === 'الشطرنج') chessCount++;
+          else if (data.game === 'دومينو') dominoCount++;
+          else if (data.game === 'بلاي ستيشن') playstationCount++;
+          else if (data.game === 'بلايردو') billiardCount++;
+        });
+        
+        document.getElementById('todayCount').textContent = todayCount;
+        document.getElementById('footballCount').textContent = footballCount;
+        document.getElementById('pingpongCount').textContent = pingpongCount;
+        document.getElementById('chessCount').textContent = chessCount;
+        document.getElementById('dominoCount').textContent = dominoCount;
+        document.getElementById('playstationCount').textContent = playstationCount;
+        document.getElementById('billiardCount').textContent = billiardCount;
+        
+      } catch (error) {
+        console.error('Error updating stats:', error);
+      }
+    }
+
+    document.getElementById('supervisorForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById('submitBtn');
+      const name = document.getElementById('supervisorName').value.trim();
+      const age = document.getElementById('supervisorAge').value;
+      const church = document.getElementById('supervisorChurch').value.trim();
+      const game = document.getElementById('supervisorGame').value;
+      const phone = document.getElementById('supervisorPhone').value.trim();
+
+      if (!game) {
+        alert('⚠️ من فضلك اختر اللعبة المسؤول عنها');
+        return;
+      }
+
+      try {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ جاري الحفظ...';
+
+        await addDoc(collection(window.db, 'supervisors'), {
+          name: name,
+          age: parseInt(age),
+          church: church,
+          game: game,
+          phone: phone || '',
+          createdAt: Timestamp.now()
+        });
+
+        alert('✅ تم حفظ بيانات المشرف بنجاح!');
+        document.getElementById('supervisorForm').reset();
+        showPage('home');
+        
+      } catch (error) {
+        console.error('Error saving supervisor:', error);
+        alert('❌ حدث خطأ أثناء الحفظ: ' + error.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '💾 حفظ البيانات';
+      }
+    });
+
+    async function displaySupervisors() {
+      const listContainer = document.getElementById('supervisorsList');
+      const loadingIndicator = document.getElementById('loadingIndicator');
+      const resultsCount = document.getElementById('resultsCount');
+      
+      try {
+        loadingIndicator.classList.add('show');
+        listContainer.innerHTML = '';
+
+        const q = query(collection(window.db, 'supervisors'), orderBy('createdAt', 'desc'));
+        const snapshot = await getDocs(q);
+
+        loadingIndicator.classList.remove('show');
+
+        if (snapshot.empty) {
+          resultsCount.style.display = 'none';
+          listContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">🔭</div>
+              <p>لا توجد سجلات بعد</p>
+              <p style="font-size: 14px; margin-top: 10px;">قم بتسجيل مشرف جديد للبدء</p>
+            </div>
+          `;
+          return;
+        }
+
+        const filterName = (document.getElementById('filterName')?.value || '').toLowerCase().trim();
+        const filterChurch = (document.getElementById('filterChurch')?.value || '').toLowerCase().trim();
+        const filterGame = document.getElementById('filterGame')?.value || '';
+        const filterPhone = (document.getElementById('filterPhone')?.value || '').trim();
+
+        let filteredData = [];
+        snapshot.forEach(docSnapshot => {
+          const data = docSnapshot.data();
+          
+          if (filterName && !data.name.toLowerCase().includes(filterName)) return;
+          if (filterChurch && !data.church.toLowerCase().includes(filterChurch)) return;
+          if (filterGame && data.game !== filterGame) return;
+          if (filterPhone && !(data.phone || '').includes(filterPhone)) return;
+          
+          filteredData.push({ id: docSnapshot.id, data: data });
+        });
+
+        if (filteredData.length === 0) {
+          resultsCount.style.display = 'none';
+          listContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">🔍</div>
+              <p>لا توجد نتائج مطابقة للبحث</p>
+              <p style="font-size: 14px; margin-top: 10px;">جرب تغيير معايير البحث</p>
+            </div>
+          `;
+          return;
+        }
+
+        const hasFilters = filterName || filterChurch || filterGame || filterPhone;
+        if (hasFilters) {
+          resultsCount.style.display = 'block';
+          resultsCount.innerHTML = `تم العثور على <strong>${filteredData.length}</strong> نتيجة من أصل <strong>${snapshot.size}</strong> سجل`;
+        } else {
+          resultsCount.style.display = 'none';
+        }
+
+        let tableHTML = `
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>السن</th>
+                  <th>الكنيسة</th>
+                  <th>اللعبة</th>
+                  <th>الهاتف</th>
+                  <th>تاريخ التسجيل</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody>
+        `;
+
+        filteredData.forEach(item => {
+          const data = item.data;
+          const date = data.createdAt.toDate();
+          const formattedDate = date.toLocaleDateString('ar-EG', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          });
+          const formattedTime = date.toLocaleTimeString('ar-EG', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          let gameIcon = '';
+          if (data.game === 'كرة القدم') gameIcon = '⚽';
+          else if (data.game === 'البنج بونج') gameIcon = '🏓';
+          else if (data.game === 'الشطرنج') gameIcon = '♟️';
+          else if (data.game === 'دومينو') gameIcon = '🎲';
+          else if (data.game === 'بلاي ستيشن') gameIcon = '🎮';
+          else if (data.game === 'بلايردو') gameIcon = '🎱';
+
+          tableHTML += `
+            <tr>
+              <td><strong>${data.name}</strong></td>
+              <td>${data.age} سنة</td>
+              <td>${data.church}</td>
+              <td><span style="font-size: 20px;">${gameIcon}</span> ${data.game}</td>
+              <td>${data.phone || '-'}</td>
+              <td>${formattedDate}<br><small style="color: #a1b2c3;">${formattedTime}</small></td>
+              <td>
+                <button class="delete-btn" onclick="deleteSupervisor('${item.id}')">🗑️ حذف</button>
+              </td>
+            </tr>
+          `;
+        });
+
+        tableHTML += `
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        listContainer.innerHTML = tableHTML;
+        
+      } catch (error) {
+        console.error('Error displaying supervisors:', error);
+        loadingIndicator.classList.remove('show');
+        listContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">⚠️</div>
+            <p style="color: #ff4a4a;">حدث خطأ في تحميل البيانات</p>
+            <p style="font-size: 14px; margin-top: 10px;">${error.message}</p>
+          </div>
+        `;
+      }
+    }
+
+    async function displaySupervisorsViewOnly() {
+      const listContainer = document.getElementById('supervisorsViewList');
+      const loadingIndicator = document.getElementById('loadingIndicatorView');
+      const resultsCount = document.getElementById('resultsCountView');
+      
+      try {
+        loadingIndicator.classList.add('show');
+        listContainer.innerHTML = '';
+
+        const q = query(collection(window.db, 'supervisors'), orderBy('createdAt', 'desc'));
+        const snapshot = await getDocs(q);
+
+        loadingIndicator.classList.remove('show');
+
+        if (snapshot.empty) {
+          resultsCount.style.display = 'none';
+          listContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">🔭</div>
+              <p>لا توجد سجلات بعد</p>
+              <p style="font-size: 14px; margin-top: 10px;">قم بتسجيل مشرف جديد للبدء</p>
+            </div>
+          `;
+          return;
+        }
+
+        const filterName = (document.getElementById('filterNameView')?.value || '').toLowerCase().trim();
+        const filterChurch = (document.getElementById('filterChurchView')?.value || '').toLowerCase().trim();
+        const filterGame = document.getElementById('filterGameView')?.value || '';
+        const filterPhone = (document.getElementById('filterPhoneView')?.value || '').trim();
+
+        let filteredData = [];
+        snapshot.forEach(docSnapshot => {
+          const data = docSnapshot.data();
+          
+          if (filterName && !data.name.toLowerCase().includes(filterName)) return;
+          if (filterChurch && !data.church.toLowerCase().includes(filterChurch)) return;
+          if (filterGame && data.game !== filterGame) return;
+          if (filterPhone && !(data.phone || '').includes(filterPhone)) return;
+          
+          filteredData.push({ id: docSnapshot.id, data: data });
+        });
+
+        if (filteredData.length === 0) {
+          resultsCount.style.display = 'none';
+          listContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">🔍</div>
+              <p>لا توجد نتائج مطابقة للبحث</p>
+              <p style="font-size: 14px; margin-top: 10px;">جرب تغيير معايير البحث</p>
+            </div>
+          `;
+          return;
+        }
+
+        const hasFilters = filterName || filterChurch || filterGame || filterPhone;
+        if (hasFilters) {
+          resultsCount.style.display = 'block';
+          resultsCount.innerHTML = `تم العثور على <strong>${filteredData.length}</strong> نتيجة من أصل <strong>${snapshot.size}</strong> سجل`;
+        } else {
+          resultsCount.style.display = 'none';
+        }
+
+        let tableHTML = `
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>السن</th>
+                  <th>الكنيسة</th>
+                  <th>اللعبة</th>
+                  <th>الهاتف</th>
+                  <th>تاريخ التسجيل</th>
+                </tr>
+              </thead>
+              <tbody>
+        `;
+
+        filteredData.forEach(item => {
+          const data = item.data;
+          const date = data.createdAt.toDate();
+          const formattedDate = date.toLocaleDateString('ar-EG', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          });
+          const formattedTime = date.toLocaleTimeString('ar-EG', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          let gameIcon = '';
+          if (data.game === 'كرة القدم') gameIcon = '⚽';
+          else if (data.game === 'البنج بونج') gameIcon = '🏓';
+          else if (data.game === 'الشطرنج') gameIcon = '♟️';
+          else if (data.game === 'دومينو') gameIcon = '🎲';
+          else if (data.game === 'بلاي ستيشن') gameIcon = '🎮';
+          else if (data.game === 'بلايردو') gameIcon = '🎱';
+
+          tableHTML += `
+            <tr>
+              <td><strong>${data.name}</strong></td>
+              <td>${data.age} سنة</td>
+              <td>${data.church}</td>
+              <td><span style="font-size: 20px;">${gameIcon}</span> ${data.game}</td>
+              <td>${data.phone || '-'}</td>
+              <td>${formattedDate}<br><small style="color: #a1b2c3;">${formattedTime}</small></td>
+            </tr>
+          `;
+        });
+
+        tableHTML += `
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        listContainer.innerHTML = tableHTML;
+        
+      } catch (error) {
+        console.error('Error displaying supervisors:', error);
+        loadingIndicator.classList.remove('show');
+        listContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">⚠️</div>
+            <p style="color: #ff4a4a;">حدث خطأ في تحميل البيانات</p>
+            <p style="font-size: 14px; margin-top: 10px;">${error.message}</p>
+          </div>
+        `;
+      }
+    }
+
+    function applyFilter() {
+      displaySupervisors();
+    }
+
+    function resetFilter() {
+      document.getElementById('filterName').value = '';
+      document.getElementById('filterChurch').value = '';
+      document.getElementById('filterGame').value = '';
+      document.getElementById('filterPhone').value = '';
+      displaySupervisors();
+    }
+
+    function applyFilterView() {
+      displaySupervisorsViewOnly();
+    }
+
+    function resetFilterView() {
+      document.getElementById('filterNameView').value = '';
+      document.getElementById('filterChurchView').value = '';
+      document.getElementById('filterGameView').value = '';
+      document.getElementById('filterPhoneView').value = '';
+      displaySupervisorsViewOnly();
+    }
+
+    async function deleteSupervisor(id) {
+      if (!confirm('⚠️ هل أنت متأكد من حذف هذا المشرف؟')) {
+        return;
+      }
+
+      try {
+        await deleteDoc(doc(window.db, 'supervisors', id));
+        alert('✅ تم الحذف بنجاح');
+        displaySupervisors();
+        updateStats();
+      } catch (error) {
+        console.error('Error deleting supervisor:', error);
+        alert('❌ حدث خطأ أثناء الحذف: ' + error.message);
+      }
+    }
+
+    async function clearAllData() {
+      if (!confirm('⚠️ هل أنت متأكد من حذف جميع السجلات؟ هذا الإجراء لا يمكن التراجع عنه!')) {
+        return;
+      }
+
+      if (!confirm('⚠️⚠️ تأكيد نهائي: سيتم حذف كل البيانات!')) {
+        return;
+      }
+
+      try {
+        const snapshot = await getDocs(collection(window.db, 'supervisors'));
+        
+        const deletePromises = [];
+        snapshot.forEach(docSnapshot => {
+          deletePromises.push(deleteDoc(doc(window.db, 'supervisors', docSnapshot.id)));
+        });
+
+        await Promise.all(deletePromises);
+        
+        alert('✅ تم حذف جميع السجلات');
+        displaySupervisors();
+        updateStats();
+      } catch (error) {
+        console.error('Error clearing all data:', error);
+        alert('❌ حدث خطأ أثناء حذف البيانات: ' + error.message);
+      }
+    }
+
+    function goBackToIndex() {
+      window.location.href = 'index.html';
+    }
+
+    window.addEventListener('load', () => {
+      updateStats();
+    });
+  </script>
+</body>
+</html>
